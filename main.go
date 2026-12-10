@@ -17,10 +17,15 @@ import (
 	day3_25 "github.com/bpinheiro19/advent-of-code/2025/day3"
 	day4_25 "github.com/bpinheiro19/advent-of-code/2025/day4"
 	day5_25 "github.com/bpinheiro19/advent-of-code/2025/day5"
+	day1_26 "github.com/bpinheiro19/advent-of-code/2026/day1"
 )
 
 func main() {
-	AOC2025()
+	AOC2026()
+}
+
+func AOC2026() {
+	day1_26.Run("2026/day1/input.txt")
 }
 
 func AOC2025() {
