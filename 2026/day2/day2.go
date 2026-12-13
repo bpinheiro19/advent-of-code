@@ -2,11 +2,24 @@ package day2
 
 import (
 	"fmt"
+	"sort"
 
 	"github.com/bpinheiro19/advent-of-code/utils"
 )
 
-func createDistanceMap() map[string]int {
+type Robot struct {
+	program     []byte
+	distanceMap map[string]int
+	current     byte
+}
+
+func (robot *Robot) init(filename string) {
+	robot.program = utils.GetByteListFromFile(filename)
+	robot.current = byte('r')
+	robot.createDistanceMap()
+}
+
+func (robot *Robot) createDistanceMap() {
 	distanceMap := make(map[string]int)
 
 	waypoints := []string{
@@ -35,29 +48,37 @@ func createDistanceMap() map[string]int {
 			}
 		}
 	}
-	return distanceMap
+	robot.distanceMap = distanceMap
 }
 
-func day2Part1(filename string) int {
+func (robot *Robot) sortProgram() {
+	sort.Slice(robot.program, func(i, j int) bool {
+		return robot.distanceMap[string([]byte{robot.current, robot.program[i]})] > robot.distanceMap[string([]byte{robot.current, robot.program[j]})]
+	})
+}
+
+func (robot *Robot) findTotalDistance() int {
 	result := 0
 
-	distanceMap := createDistanceMap()
-
-	bList := utils.GetByteListFromFile(filename)
-
-	current := byte('r')
-
-	for _, b := range bList {
-		result += distanceMap[string([]byte{current, b})]
-		current = b
+	for _, b := range robot.program {
+		result += robot.distanceMap[string([]byte{robot.current, b})]
+		robot.current = b
 	}
 
 	return result
 }
 
+func day2Part1(filename string) int {
+	robot := &Robot{}
+	robot.init(filename)
+	return robot.findTotalDistance()
+}
+
 func day2Part2(filename string) int {
-	result := 0
-	return result
+	robot := &Robot{}
+	robot.init(filename)
+	robot.sortProgram()
+	return robot.findTotalDistance()
 }
 
 func Run(filename string) {
