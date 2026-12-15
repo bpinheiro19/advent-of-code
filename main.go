@@ -19,6 +19,7 @@ import (
 	day5_25 "github.com/bpinheiro19/advent-of-code/2025/day5"
 	day1_26 "github.com/bpinheiro19/advent-of-code/2026/day1"
 	day2_26 "github.com/bpinheiro19/advent-of-code/2026/day2"
+	day3_26 "github.com/bpinheiro19/advent-of-code/2026/day3"
 )
 
 func main() {
@@ -28,6 +29,7 @@ func main() {
 func AOC2026() {
 	day1_26.Run("2026/day1/input.txt")
 	day2_26.Run("2026/day2/input.txt")
+	day3_26.Run("2026/day3/input.txt")
 }
 
 func AOC2025() {
