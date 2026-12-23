@@ -2,6 +2,7 @@ package day4
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/bpinheiro19/advent-of-code/utils"
 )
@@ -47,6 +48,10 @@ func day4Part1(filename string) int {
 
 func day4Part2(filename string) int {
 	result := 0
+
+	barcode := strings.Join(utils.GetStringListFromFile(filename), "")
+	result += findShortestPattern(barcode)
+
 	return result
 }
 
