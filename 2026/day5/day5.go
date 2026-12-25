@@ -18,6 +18,10 @@ func (microwave *Microwave) resetMicrowaveValue() {
 	microwave.value = "0"
 }
 
+func (microwave *Microwave) updateMicrowaveValue(value int, base int) {
+	microwave.value = strconv.FormatInt(int64(value), base)
+}
+
 func (microwave *Microwave) extractButtons(filename string) {
 	str := strings.Join(utils.GetStringListFromFile(filename), "")
 
@@ -40,11 +44,11 @@ func (microwave *Microwave) appends(a string) {
 }
 
 func (microwave *Microwave) mult(a string) {
-	microwave.value = strconv.FormatInt(int64(utils.StringToInt(a))*int64(utils.StringToInt(microwave.value)), 10)
+	microwave.updateMicrowaveValue(utils.StringToInt(a)*utils.StringToInt(microwave.value), 10)
 }
 
 func (microwave *Microwave) div(a string) {
-	microwave.value = strconv.FormatInt(int64(utils.StringToInt(microwave.value))/int64(utils.StringToInt(a)), 10)
+	microwave.updateMicrowaveValue(utils.StringToInt(microwave.value)/utils.StringToInt(a), 10)
 }
 
 func (microwave *Microwave) replace(a string, b string) {
@@ -52,11 +56,11 @@ func (microwave *Microwave) replace(a string, b string) {
 }
 
 func (microwave *Microwave) octal() {
-	microwave.value = strconv.FormatInt(int64(utils.StringToInt(microwave.value)), 8)
+	microwave.updateMicrowaveValue(utils.StringToInt(microwave.value), 8)
 }
 
 func (microwave *Microwave) bksp() {
-	microwave.value = strconv.FormatInt(int64(utils.StringToInt(microwave.value))/10, 10)
+	microwave.updateMicrowaveValue(utils.StringToInt(microwave.value)/10, 10)
 }
 
 func (microwave *Microwave) executeInstruction(button string) {
@@ -108,7 +112,31 @@ func (microwave *Microwave) findNumbersWith3ButtonPresses() map[string]int {
 			}
 		}
 	}
+	return numbers
+}
 
+func (microwave *Microwave) findNumbersWithNButtonPresses() map[string]int {
+	numbers := make(map[string]int)
+
+	queue := []int{0}
+
+	for len(queue) > 0 {
+
+		for _, button := range microwave.buttons {
+			microwave.updateMicrowaveValue(queue[0], 10)
+			microwave.executeInstruction(button)
+
+			if utils.StringToInt(microwave.value) > 9999 {
+				continue
+			}
+
+			if numbers[microwave.value] == 0 {
+				numbers[microwave.value] = 1
+				queue = append(queue, utils.StringToInt(microwave.value))
+			}
+		}
+		queue = queue[1:]
+	}
 	return numbers
 }
 
@@ -131,8 +159,13 @@ func day5Part1(filename string) int {
 }
 
 func day5Part2(filename string) int {
-	result := 0
-	return result
+	microwave := &Microwave{}
+	microwave.resetMicrowaveValue()
+	microwave.extractButtons(filename)
+
+	numbers := microwave.findNumbersWithNButtonPresses()
+
+	return sumNumbers(numbers)
 }
 
 func Run(filename string) {
